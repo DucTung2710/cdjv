@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đặt hàng thành công - <%= shopName %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/">
+      <img class="brand-avatar" src="/images/avatar.png" alt="Super Order">
+      <span><%= shopName %></span>
+    </a>
+    <nav class="nav-links">
+      <a href="/">Trang chủ</a>
+      <a href="/my-orders">Đơn của tôi</a>
+      <% if (discordUser) { %>
+        <span class="discord-mini nav-user">
+          <% if (discordUser.avatar) { %>
+            <img src="<%= discordUser.avatar %>" alt="Discord avatar">
+          <% } else { %>
+            <span class="discord-mini-fallback">D</span>
+          <% } %>
+          <span><%= discordUser.username %></span>
+        </span>
+        <a class="btn btn-soft nav-auth" href="<%= discordLogoutPath %>">Đăng xuất Discord</a>
+      <% } else { %>
+        <a class="btn btn-discord nav-auth" href="<%= discordLoginPath %>">Đăng nhập Discord</a>
+      <% } %>
+    </nav>
+  </header>
+
+  <main class="page-shell centered">
+    <section class="panel success-panel">
+      <div class="success-icon">✓</div>
+      <h1>Đặt hàng thành công</h1>
+      <p>Mã đơn hàng của bạn:</p>
+      <div class="order-code"><%= order.id %></div>
+      <div class="summary-list">
+        <div><span>Dịch vụ</span><strong><%= order.serviceName %></strong></div>
+        <div><span>Giá</span><strong><%= order.price %></strong></div>
+        <div><span>Trạng thái</span><strong><%= statusText(order.status) %></strong></div>
+        <div>
+          <span>Discord</span>
+          <strong><%= order.discordLinked ? order.discordUsername : order.discord %></strong>
+        </div>
+        <div>
+          <span>Ảnh thanh toán</span>
+          <strong>
+            <% if (order.paymentProofImage) { %>
+              <a href="<%= order.paymentProofImage %>" target="_blank" rel="noopener">Xem ảnh</a>
+            <% } else { %>
+              Khách chưa up ảnh
+            <% } %>
+          </strong>
+        </div>
+        <div><span>Thời gian</span><strong><%= formatDate(order.createdAt) %></strong></div>
+      </div>
+      <div class="button-row center">
+        <a class="btn btn-primary" href="/">Về trang chủ</a>
+        <a class="btn btn-soft" href="/my-orders?orderId=<%= encodeURIComponent(order.id) %>">Xem trạng thái đơn</a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

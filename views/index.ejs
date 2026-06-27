@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= shopName %> - Dịch vụ nhanh chóng</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/main.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/">
+      <img class="brand-avatar" src="/images/avatar.png" alt="Super Order">
+      <span><%= shopName %></span>
+    </a>
+    <nav class="nav-links">
+      <a href="#services">Dịch vụ</a>
+      <a href="#legit">Legit</a>
+      <a href="/my-orders">Đơn của tôi</a>
+      <% if (discordUser) { %>
+        <span class="discord-mini nav-user">
+          <% if (discordUser.avatar) { %>
+            <img src="<%= discordUser.avatar %>" alt="Discord avatar">
+          <% } else { %>
+            <span class="discord-mini-fallback">D</span>
+          <% } %>
+          <span><%= discordUser.username %></span>
+        </span>
+        <a class="btn btn-soft nav-auth" href="<%= discordLogoutPath %>">Đăng xuất Discord</a>
+      <% } else { %>
+        <a class="btn btn-discord nav-auth" href="<%= discordLoginPath %>">Đăng nhập Discord</a>
+      <% } %>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Discord service shop</p>
+        <h1>Super Order</h1>
+        <p>Dịch vụ nhanh chóng, rõ ràng, hỗ trợ tận tình.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#services">Xem dịch vụ</a>
+        </div>
+      </div>
+      <div class="hero-cover">
+        <img src="/images/cover.png" alt="Super Order cover">
+        <div class="hero-safe-note">
+          <strong>Đặt đơn an toàn</strong>
+          <span>Form chỉ thu thông tin liên hệ và ghi chú đơn hàng. Không thu mật khẩu, token hoặc mã 2FA.</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="intro">
+      <div>
+        <h2>Shop hỗ trợ dịch vụ Discord gọn gàng</h2>
+        <p>Chọn dịch vụ, để lại Discord/contact, admin sẽ tiếp nhận và xử lý theo trạng thái đơn hàng.</p>
+      </div>
+      <div class="intro-points">
+        <span>Rõ giá</span>
+        <span>Dễ đặt</span>
+        <span>Theo dõi đơn</span>
+      </div>
+    </section>
+
+    <section class="section" id="services">
+      <div class="section-heading">
+        <p>Dịch vụ</p>
+        <h2>Danh sách hiện có</h2>
+      </div>
+      <div class="service-grid">
+        <% services.forEach((service) => { %>
+          <article class="service-card">
+            <div class="card-top">
+              <span class="status-badge <%= service.status %>"><%= statusText(service.status) %></span>
+              <strong><%= service.price %></strong>
+            </div>
+            <h3><%= service.name %></h3>
+            <p><%= service.description %></p>
+            <a class="btn btn-card" href="/service/<%= service.id %>">Xem chi tiết</a>
+          </article>
+        <% }) %>
+      </div>
+    </section>
+
+    <section class="section legit-section" id="legit">
+      <div class="section-heading">
+        <p>Legit</p>
+        <h2>Khách hàng nói gì</h2>
+      </div>
+
+      <% if (legitSuccess) { %>
+        <div class="alert">Cảm ơn bạn đã gửi legit. Nội dung đã được hiển thị trên shop.</div>
+      <% } %>
+
+      <% if (legitErrors.length > 0) { %>
+        <div class="alert error">
+          <% legitErrors.forEach((error) => { %>
+            <div><%= error %></div>
+          <% }) %>
+        </div>
+      <% } %>
+
+      <div class="legit-layout">
+        <div class="legit-list">
+          <% if (legits.length === 0) { %>
+            <div class="empty legit-empty">Chưa có legit nào. Bạn có thể là người đầu tiên gửi đánh giá.</div>
+          <% } %>
+          <% legits.forEach((legit) => { %>
+            <article class="legit-card">
+              <div class="legit-top">
+                <strong><%= legit.customerName %></strong>
+                <span class="legit-stars"><%= '★'.repeat(legit.rating) %></span>
+              </div>
+              <% if (legit.discord) { %>
+                <small><%= legit.discord %></small>
+              <% } %>
+              <p><%= legit.message %></p>
+              <span class="muted"><%= formatDate(legit.createdAt) %></span>
+            </article>
+          <% }) %>
+        </div>
+
+        <form class="panel legit-form" method="post" action="/legit">
+          <h3>Gửi legit</h3>
+          <label>
+            <span>Tên hiển thị</span>
+            <input name="customerName" maxlength="120" required placeholder="Tên của bạn">
+          </label>
+          <label>
+            <span>Discord hoặc liên hệ</span>
+            <input name="discord" maxlength="160" placeholder="Tuỳ chọn">
+          </label>
+          <label>
+            <span>Đánh giá</span>
+            <select name="rating">
+              <option value="5">5 sao</option>
+              <option value="4">4 sao</option>
+              <option value="3">3 sao</option>
+              <option value="2">2 sao</option>
+              <option value="1">1 sao</option>
+            </select>
+          </label>
+          <label>
+            <span>Nội dung legit</span>
+            <textarea name="message" maxlength="1200" rows="5" required placeholder="Viết ngắn gọn trải nghiệm của bạn. Không gửi thông tin nhạy cảm."></textarea>
+          </label>
+          <button class="btn btn-primary" type="submit">Gửi legit</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p><%= shopName %> © <%= currentYear %></p>
+    <p>Không nhập mật khẩu, token hoặc mã 2FA trên website.</p>
+  </footer>
+</body>
+</html>

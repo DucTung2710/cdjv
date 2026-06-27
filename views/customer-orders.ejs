@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đơn hàng của tôi - <%= shopName %></title>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/main.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/">
+      <img class="brand-avatar" src="/images/avatar.png" alt="Super Order">
+      <span><%= shopName %></span>
+    </a>
+    <nav class="nav-links">
+      <a href="/">Trang chủ</a>
+      <a href="/#services">Dịch vụ</a>
+      <% if (discordUser) { %>
+        <span class="discord-mini nav-user">
+          <% if (discordUser.avatar) { %>
+            <img src="<%= discordUser.avatar %>" alt="Discord avatar">
+          <% } else { %>
+            <span class="discord-mini-fallback">D</span>
+          <% } %>
+          <span><%= discordUser.username %></span>
+        </span>
+        <a class="btn btn-soft nav-auth" href="<%= discordLogoutPath %>">Đăng xuất Discord</a>
+      <% } else { %>
+        <a class="btn btn-discord nav-auth" href="<%= discordLoginPath %>">Đăng nhập Discord</a>
+      <% } %>
+    </nav>
+  </header>
+
+  <main class="page-shell">
+    <section class="panel customer-orders-panel">
+      <div class="section-heading left">
+        <p>Khu khách hàng</p>
+        <h1>Đơn hàng của tôi</h1>
+        <span class="muted">Xem trạng thái đơn hàng bằng tài khoản Discord đã dùng để đặt đơn.</span>
+      </div>
+
+      <% if (errors.length > 0) { %>
+        <div class="alert error">
+          <% errors.forEach((error) => { %>
+            <div><%= error %></div>
+          <% }) %>
+        </div>
+      <% } %>
+
+      <% if (!discordUser) { %>
+        <div class="customer-login-card">
+          <div>
+            <h2>Đăng nhập Discord để xem đơn</h2>
+            <p>Shop chỉ hiện các đơn có Discord ID trùng với tài khoản bạn đăng nhập. Website không thu mật khẩu, token hoặc mã 2FA.</p>
+          </div>
+          <a class="btn btn-discord" href="<%= discordLoginPath %>">Đăng nhập Discord</a>
+        </div>
+      <% } else { %>
+        <div class="customer-toolbar">
+          <div class="discord-profile">
+            <% if (discordUser.avatar) { %>
+              <img src="<%= discordUser.avatar %>" alt="Discord avatar">
+            <% } else { %>
+              <span class="discord-avatar-fallback">D</span>
+            <% } %>
+            <div>
+              <strong><%= discordUser.username %></strong>
+              <span>ID: <%= discordUser.id %></span>
+            </div>
+          </div>
+
+          <form class="lookup-form" method="get" action="/my-orders">
+            <label>
+              <span>Mã đơn</span>
+              <input name="orderId" value="<%= lookupId || '' %>" maxlength="80" placeholder="SO-YYYYMMDD-ABC123">
+            </label>
+            <button class="btn btn-primary" type="submit">Tra cứu</button>
+          </form>
+        </div>
+
+        <% if (selectedOrder) { %>
+          <article class="order-detail-card">
+            <div class="order-detail-top">
+              <div>
+                <span class="muted">Mã đơn</span>
+                <h2><%= selectedOrder.id %></h2>
+              </div>
+              <span class="order-status <%= selectedOrder.status %>"><%= statusText(selectedOrder.status) %></span>
+            </div>
+
+            <div class="status-track <%= selectedOrder.status %>">
+              <div class="<%= orderStatusStep(selectedOrder.status) >= 1 ? 'active' : '' %>">
+                <span>1</span>
+                <strong>Chờ xử lý</strong>
+              </div>
+              <div class="<%= orderStatusStep(selectedOrder.status) >= 2 ? 'active' : '' %>">
+                <span>2</span>
+                <strong>Đang làm</strong>
+              </div>
+              <div class="<%= orderStatusStep(selectedOrder.status) >= 3 ? 'active' : '' %>">
+                <span>3</span>
+                <strong>Hoàn thành</strong>
+              </div>
+            </div>
+
+            <div class="summary-list">
+              <div><span>Dịch vụ</span><strong><%= selectedOrder.serviceName %></strong></div>
+              <div><span>Giá</span><strong><%= selectedOrder.price %></strong></div>
+              <div><span>Liên hệ</span><strong><%= selectedOrder.contact || 'Không có' %></strong></div>
+              <div><span>Thời gian</span><strong><%= formatDate(selectedOrder.createdAt) %></strong></div>
+              <div>
+                <span>Ảnh thanh toán</span>
+                <strong>
+                  <% if (selectedOrder.paymentProofImage) { %>
+                    <a href="<%= selectedOrder.paymentProofImage %>" target="_blank" rel="noopener">Xem ảnh</a>
+                  <% } else { %>
+                    Khách chưa up ảnh
+                  <% } %>
+                </strong>
+              </div>
+              <div><span>Ghi chú</span><strong><%= selectedOrder.note || 'Không có' %></strong></div>
+            </div>
+          </article>
+        <% } %>
+
+        <section class="customer-order-list">
+          <div class="panel-title">
+            <div>
+              <h2>Lịch sử đơn hàng</h2>
+              <span class="muted"><%= orders.length %> đơn thuộc tài khoản Discord này</span>
+            </div>
+          </div>
+
+          <% if (orders.length === 0) { %>
+            <div class="empty legit-empty">Bạn chưa có đơn hàng nào với tài khoản Discord này.</div>
+          <% } %>
+
+          <div class="customer-order-grid">
+            <% orders.forEach((order) => { %>
+              <article class="customer-order-card">
+                <div>
+                  <span class="order-status <%= order.status %>"><%= statusText(order.status) %></span>
+                  <h3><%= order.id %></h3>
+                  <p><%= order.serviceName %> - <%= order.price %></p>
+                  <small><%= formatDate(order.createdAt) %></small>
+                </div>
+                <a class="btn btn-card" href="/my-orders?orderId=<%= encodeURIComponent(order.id) %>">Xem trạng thái</a>
+              </article>
+            <% }) %>
+          </div>
+        </section>
+      <% } %>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p><%= shopName %> © <%= currentYear %></p>
+    <p>Không nhập mật khẩu, token hoặc mã 2FA trên website.</p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đặt hàng - <%= service.name %></title>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/main.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/">
+      <img class="brand-avatar" src="/images/avatar.png" alt="Super Order">
+      <span><%= shopName %></span>
+    </a>
+    <nav class="nav-links">
+      <a href="/">Trang chủ</a>
+      <a href="/service/<%= service.id %>">Chi tiết</a>
+      <a href="/my-orders">Đơn của tôi</a>
+      <% if (discordUser) { %>
+        <span class="discord-mini nav-user">
+          <% if (discordUser.avatar) { %>
+            <img src="<%= discordUser.avatar %>" alt="Discord avatar">
+          <% } else { %>
+            <span class="discord-mini-fallback">D</span>
+          <% } %>
+          <span><%= discordUser.username %></span>
+        </span>
+        <a class="btn btn-soft nav-auth" href="<%= discordLogoutPath %>">Đăng xuất Discord</a>
+      <% } else { %>
+        <a class="btn btn-discord nav-auth" href="<%= discordLoginPath %>">Đăng nhập Discord</a>
+      <% } %>
+    </nav>
+  </header>
+
+  <main class="page-shell">
+    <section class="panel form-panel">
+      <div class="section-heading left">
+        <p>Tạo đơn</p>
+        <h1><%= service.name %></h1>
+        <span class="muted">Giá: <%= service.price %></span>
+      </div>
+
+      <div class="order-notice">
+        <strong>Lưu ý khi đặt dịch vụ này</strong>
+        <p><%= service.orderNotice %></p>
+      </div>
+
+      <% if (errors.length > 0) { %>
+        <div class="alert error">
+          <% errors.forEach((error) => { %>
+            <div><%= error %></div>
+          <% }) %>
+        </div>
+      <% } %>
+
+      <form class="form-grid" method="post" action="/order/<%= service.id %>" enctype="multipart/form-data">
+        <label>
+          <span>Tên khách hàng</span>
+          <input name="customerName" value="<%= values.customerName || '' %>" maxlength="120" required placeholder="Tên của bạn">
+        </label>
+        <div class="discord-link-box wide">
+          <% if (discordUser) { %>
+            <div class="discord-profile">
+              <% if (discordUser.avatar) { %>
+                <img src="<%= discordUser.avatar %>" alt="Discord avatar">
+              <% } else { %>
+                <span class="discord-avatar-fallback">D</span>
+              <% } %>
+              <div>
+                <strong><%= discordUser.username %></strong>
+                <span>ID: <%= discordUser.id %></span>
+              </div>
+            </div>
+            <div class="discord-actions">
+              <a class="btn btn-card" href="/auth/discord?service=<%= service.id %>">Đổi Discord</a>
+              <a class="btn btn-soft" href="/auth/discord/logout?service=<%= service.id %>">Đăng xuất Discord</a>
+            </div>
+          <% } else { %>
+            <div>
+              <strong>Đăng nhập Discord bắt buộc</strong>
+              <p>Bạn cần đăng nhập qua Discord chính thức trước khi đặt hàng. Shop không thu mật khẩu, token hoặc mã 2FA.</p>
+            </div>
+            <a class="btn btn-discord" href="/auth/discord?service=<%= service.id %>">Đăng nhập Discord</a>
+          <% } %>
+        </div>
+        <% if (!discordUser) { %>
+          <div class="alert wide">
+            Vui lòng đăng nhập Discord trước. Sau khi đăng nhập thành công, nút Đặt hàng sẽ được mở.
+          </div>
+        <% } %>
+        <label>
+          <span>Discord đã đăng nhập</span>
+          <input name="discord" value="<%= values.discord || '' %>" maxlength="160" placeholder="Đăng nhập Discord để tự điền" readonly>
+        </label>
+        <label>
+          <span>Dịch vụ muốn mua</span>
+          <input value="<%= service.name %> - <%= service.price %>" readonly>
+        </label>
+        <label>
+          <span>Phương thức liên hệ</span>
+          <input name="contact" value="<%= values.contact || '' %>" maxlength="160" required placeholder="Discord, Facebook, Zalo...">
+        </label>
+        <div class="payment-box wide">
+          <div>
+            <span class="payment-title">QR thanh toán</span>
+            <p>Quét QR để thanh toán, sau đó up ảnh chuyển khoản nếu có.</p>
+          </div>
+          <img src="/images/payment-qr.png" alt="QR thanh toán">
+        </div>
+        <label class="wide">
+          <span>Ảnh bill / proof thanh toán</span>
+          <input name="paymentProofImage" type="file" accept="image/*">
+        </label>
+        <label class="wide">
+          <span>Ghi chú thêm</span>
+          <textarea name="note" maxlength="1000" rows="5" placeholder="Yêu cầu thêm nếu có. Không nhập mật khẩu, token hoặc mã 2FA."><%= values.note || '' %></textarea>
+        </label>
+        <div class="alert wide">
+          Tuyệt đối không gửi mật khẩu, token, mã 2FA hoặc thông tin đăng nhập nhạy cảm qua form.
+        </div>
+        <div class="button-row wide">
+          <a class="btn btn-soft" href="/service/<%= service.id %>">Quay lại</a>
+          <% if (discordUser) { %>
+            <button class="btn btn-primary" type="submit">Đặt hàng</button>
+          <% } else { %>
+            <button class="btn btn-disabled" type="button" disabled>Cần đăng nhập Discord</button>
+          <% } %>
+        </div>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

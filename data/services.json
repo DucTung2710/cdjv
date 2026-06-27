@@ -1,0 +1,26 @@
+[
+  {
+    "id": "selfbot",
+    "name": "Selfbot",
+    "price": "50k",
+    "description": "Dịch vụ hỗ trợ theo yêu cầu. Không yêu cầu khách nhập mật khẩu hoặc mã 2FA trên web.",
+    "orderNotice": "Sau khi đặt Selfbot, shop sẽ liên hệ để hỏi yêu cầu chi tiết. Không gửi mật khẩu, token, mã 2FA hoặc recovery code qua form.",
+    "status": "in_stock"
+  },
+  {
+    "id": "super-client",
+    "name": "Super Client",
+    "price": "50k / 2 tháng",
+    "description": "Gói Super Client sử dụng trong 2 tháng.",
+    "orderNotice": "Gói Super Client có thời hạn 2 tháng. Vui lòng ghi thêm nhu cầu sử dụng hoặc câu hỏi cần hỗ trợ trong phần ghi chú.",
+    "status": "in_stock"
+  },
+  {
+    "id": "buff-mem",
+    "name": "Buff Mem",
+    "price": "10k / 1 tháng",
+    "description": "Gói dịch vụ Buff Mem theo tháng.",
+    "orderNotice": "Vui lòng ghi rõ nhu cầu Buff Mem, thời hạn và thông tin liên hệ để admin xác nhận trước khi xử lý đơn.",
+    "status": "in_stock"
+  }
+]
